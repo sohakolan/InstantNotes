@@ -21,8 +21,8 @@ export const deletePath = (path: string) => invoke<void>("delete_path", { path }
 export const hidePanel = () => invoke<void>("hide_panel");
 export const showPanel = () => invoke<void>("show_panel_cmd");
 export const openManager = () => invoke<void>("open_manager");
-export const setShortcut = (toggle: string, newnote: string, widthPct: number) =>
-  invoke<void>("set_shortcut", { toggle, newnote, widthPct });
+export const setShortcut = (toggle: string, newnote: string, widthPct: number, clipboard: string) =>
+  invoke<void>("set_shortcut", { toggle, newnote, widthPct, clipboard });
 
 // Git (local)
 export const gitInit = () => invoke<void>("git_init");
@@ -32,3 +32,18 @@ export const gitCommit = () => invoke<boolean>("git_commit");
 export const gitSetRemote = (url: string) => invoke<void>("git_set_remote", { url });
 export const gitGetRemote = () => invoke<string | null>("git_get_remote");
 export const gitPush = () => invoke<string>("git_push");
+
+export interface ClipboardItem {
+  id: number;
+  text: string | null;
+  image: string | null;
+  appName: string;
+  appIcon: string | null;
+  copiedAt: number;
+}
+export interface ClipboardHistory { items: ClipboardItem[]; paused: boolean }
+export const clipboardHistory = () => invoke<ClipboardHistory>("clipboard_history");
+export const clipboardCopy = (id: number) => invoke<void>("clipboard_copy", { id });
+export const clipboardPause = (paused: boolean) => invoke<void>("clipboard_pause", { paused });
+export const clipboardClear = () => invoke<void>("clipboard_clear");
+export const clipboardRemove = (id: number) => invoke<void>("clipboard_remove", { id });

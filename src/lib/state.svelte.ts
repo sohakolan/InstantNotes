@@ -18,6 +18,7 @@ export type PushFrequency = "manual" | "hourly" | "daily" | "onsave";
 export interface Settings {
   vaultPath: string | null;
   shortcut: string;
+  clipboardShortcut: string;
   panelWidthPct: number;
   gitEnabled: boolean;
   lastNote: string | null;
@@ -41,7 +42,8 @@ export interface Settings {
 
 const DEFAULTS: Settings = {
   vaultPath: null,
-  shortcut: "CmdOrCtrl+Alt+Ctrl+J",
+  shortcut: "CmdOrCtrl+Alt+Ctrl+K",
+  clipboardShortcut: "CmdOrCtrl+Alt+Ctrl+C",
   panelWidthPct: 20,
   gitEnabled: true,
   lastNote: null,
@@ -134,7 +136,7 @@ export function pushRecent(path: string) {
 }
 
 // Anciens raccourcis par défaut : migrés automatiquement vers le nouveau.
-const LEGACY_SHORTCUTS = ["CmdOrCtrl+Alt+Ctrl+T", "CmdOrCtrl+Alt+Ctrl+M"];
+const LEGACY_SHORTCUTS = ["CmdOrCtrl+Alt+Ctrl+F", "CmdOrCtrl+Alt+Ctrl+J", "CmdOrCtrl+Alt+Ctrl+T", "CmdOrCtrl+Alt+Ctrl+M"];
 
 /** État réactif global de l'app. */
 export const app = $state({

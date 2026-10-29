@@ -1,68 +1,82 @@
+<p align="center">
+  <img src="static/logo.png" width="96" height="96" alt="InstantNotes" />
+</p>
+
 # InstantNotes
 
-Pense-bête markdown ultra-rapide pour macOS. Un raccourci global fait glisser un
-panneau sur le bord droit de l'écran : on écrit/colle, on referme (`Échap`), tout est
-sauvegardé automatiquement en `.md` dans un *vault* façon Obsidian, avec historique git
-local.
+Des notes Markdown et un historique du presse-papiers, accessibles au clavier dans un panneau discret sur macOS.
 
-## Fonctionnalités
+## Installation
 
-- **Vault de fichiers `.md`** — choisis un dossier au 1er lancement, 100 % compatible Obsidian.
-- **Raccourci global** — par défaut `⌘⌥⌃J`, entièrement personnalisable. **Ajoute `⇧`**
-  (`⌘⌥⌃⇧J`) pour ouvrir **et créer une note instantanément**.
-- **Panneau latéral droit** — largeur réglable, aligné sous la barre de menus (n'empiète pas
-  sur l'horloge / Control Center), toujours au-dessus, visible sur tous les espaces.
-- **Éditeur markdown hybride** — la syntaxe se rend en live (façon Obsidian Live Preview),
-  caret fluide qui glisse vers sa position.
-- **Autosave** débouncé (~500 ms).
-- **Palette `⌘P`** — notes **récentes** quand le champ est vide, recherche floue, création
-  simple (note, dossier, `dossier/nom`), changement de vault.
-- **Mode worktree** (`⊞`) — une fenêtre dédiée pour **organiser** : glisser-déposer les notes
-  dans des dossiers, créer notes/dossiers, supprimer — sans jamais modifier le contenu.
-- **`prompt.md` auto** — créé dans chaque vault : il explique à une IA comment ranger les
-  notes (créer des dossiers, ne jamais altérer le contenu).
-- **Git local automatique** — `git init` + commits auto (inactivité + au masquage).
-- **App de barre de menus** — icône dans la barre, pas d'icône dans le dock.
-- **Personnalisation** — thème (système/clair/sombre), couleur d'accent, 9 polices d'éditeur
-  + taille, et le curseur (couleur, épaisseur, glissement, clignotement).
+Pour les Mac Apple Silicon, avec Homebrew :
 
-## Installation (Homebrew)
-
-```bash
+```sh
 brew install --cask sohakolan/instantnotes/instant-notes
 ```
 
-> L'app n'est pas signée/notarisée par Apple. Le cask retire automatiquement la mise en
-> quarantaine pour éviter l'erreur « InstantNotes est endommagé ». Si elle apparaît malgré
-> tout, exécute : `xattr -cr /Applications/InstantNotes.app` puis relance l'app.
+Pour mettre à jour :
+
+```sh
+brew update
+brew upgrade --cask instant-notes
+```
+
+Le fichier DMG est aussi disponible dans les [releases](https://github.com/sohakolan/InstantNotes/releases).
+L’application utilise une signature locale et n’est pas notarisée par Apple. Le cask gère la mise en quarantaine lors de l’installation.
+
+## Utilisation
+
+Au premier lancement, choisis le dossier dans lequel enregistrer tes notes. InstantNotes reste accessible depuis la barre de menus.
+
+Dans ce projet, **Meta** désigne la combinaison **Ctrl + Cmd + Option**. Les raccourcis sont personnalisables dans les réglages.
+
+| Raccourci | Action |
+| --- | --- |
+| Meta + K | Ouvrir le panneau et cibler les notes |
+| Meta + C | Ouvrir le panneau et cibler le presse-papiers |
+| Meta + Maj + K | Créer une note et l’ouvrir |
+| Cmd + P | Rechercher ou créer une note |
+| Flèches | Parcourir les copies lorsque le presse-papiers a le focus |
+| Espace | Recopier l’élément sélectionné |
+| Échap | Fermer le panneau |
+
+Passer de Meta + K à Meta + C déplace le focus. Répéter le raccourci de la zone active ferme le panneau. Depuis une autre application, le raccourci ramène InstantNotes au premier plan.
+
+### Notes
+
+Les notes sont de simples fichiers `.md`, compatibles avec Obsidian et les autres éditeurs Markdown. Les modifications sont enregistrées automatiquement. L’organisateur permet de créer des dossiers, déplacer et supprimer des notes.
+
+Un historique Git local et l’envoi vers un dépôt distant sont disponibles dans les réglages, ainsi que le thème, la police et la largeur du panneau.
+
+### Presse-papiers
+
+L’historique conserve les textes, les liens et les images PNG/TIFF, avec un aperçu et l’application détectée. Clique sur un élément, ou utilise les flèches puis Espace, pour le recopier. Colle ensuite avec Cmd + V dans l’application souhaitée.
+
+La recherche, la pause et l’effacement sont accessibles dans l’en-tête. Une corbeille apparaît au survol ou au focus pour supprimer un seul élément.
+
+L’historique n’a pas de limite de nombre et reste en mémoire pendant la session. Il disparaît à la fermeture de l’application et n’est ni écrit sur disque ni envoyé dans Git. Sa consommation mémoire augmente avec les copies.
+
+Les contenus marqués confidentiels ou temporaires sont ignorés. Les données sensibles sans ce marquage peuvent être capturées. Les textes sont limités à 256 Kio et les images à 8 Mio et 8192 pixels par côté. Les fichiers Finder et le texte enrichi ne sont pas conservés comme tels. La capture s’effectue toutes les 600 ms ; les copies très rapprochées peuvent être manquées. L’application source est estimée à partir de l’application au premier plan.
 
 ## Développement
 
-```bash
-npm install
-npm run tauri dev      # mode dev (HMR)
-npm run tauri build    # produit InstantNotes.app + .dmg dans src-tauri/target/release/bundle
+Prérequis : macOS, les outils de ligne de commande Xcode, Node.js, npm et Rust.
+
+```sh
+npm ci
+make dev
 ```
 
-## Architecture
+| Commande | Action |
+| --- | --- |
+| `make dev` | Compiler et lancer avec rechargement automatique |
+| `make check` | Vérifier Svelte et TypeScript, lancer les tests JavaScript et Rust |
+| `make build` | Produire l’application macOS et le DMG |
+| `make run` | Compiler puis ouvrir l’application compilée |
 
-```
-src-tauri/src/
-  lib.rs       — setup, plugins, tray (barre de menus), double raccourci global
-  vault.rs     — I/O markdown, arborescence, déplacement, prompt.md (commandes Tauri)
-  panel.rs     — positionnement (visibleFrame), show/hide, fenêtre worktree
-  shortcut.rs  — (ré)enregistrement des raccourcis (toggle + variante +Maj)
-  git.rs       — init + commit auto (git2, local)
-src/
-  routes/+page.svelte  — routeur (panneau vs fenêtre worktree selon le label)
-  lib/Panel.svelte     — application panneau (vault, autosave, palette, git)
-  lib/Manager.svelte   — fenêtre worktree (glisser-déposer, création, suppression)
-  lib/Editor.svelte    — CodeMirror 6 + autosave
-  lib/livePreview.ts   — décorations live-preview (rendu hybride)
-  lib/CommandPalette.svelte, FileTree.svelte, Settings.svelte
-  lib/state.svelte.ts  — état, préférences, apparence
-  lib/ipc.ts           — wrappers vers les commandes Rust
-```
+Les livrables se trouvent dans `src-tauri/target/release/bundle`. Quitte l’instance déjà ouverte avant `make run`.
+
+L’interface utilise Svelte et CodeMirror ; l’intégration macOS, les fichiers et Git reposent sur Tauri et Rust.
 
 ## Licence
 

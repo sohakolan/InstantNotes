@@ -1,3 +1,4 @@
+mod clipboard;
 mod git;
 mod panel;
 mod shortcut;
@@ -70,6 +71,7 @@ pub fn run() {
     let mut builder = tauri::Builder::default()
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
+        .manage(clipboard::ClipboardState::default())
         .manage(VaultState::default())
         .manage(PanelState::default())
         .manage(ShortcutStore::default());
@@ -88,16 +90,24 @@ pub fn run() {
                         }
                         let pct = *app.state::<PanelState>().0.lock().unwrap();
                         let store = app.state::<ShortcutStore>();
-                        let is_newnote = {
+                        let (is_newnote, is_clipboard) = {
                             let cfg = store.0.lock().unwrap();
-                            cfg.newnote.as_ref() == Some(shortcut)
+                            (cfg.newnote.as_ref() == Some(shortcut), cfg.clipboard.as_ref() == Some(shortcut))
                         };
                         if let Some(win) = app.get_webview_window("main") {
                             if is_newnote {
                                 let _ = panel::show_panel(&win, pct);
                                 let _ = win.emit("new-note", ());
                             } else {
-                                let _ = panel::toggle_panel(&win, pct);
+                                let active = win.is_visible().unwrap_or(false)
+                                    && win.is_focused().unwrap_or(false);
+                                if !active {
+                                    let _ = panel::show_panel(&win, pct);
+                                }
+                                let _ = win.emit("panel-shortcut", serde_json::json!({
+                                    "target": if is_clipboard { "clipboard" } else { "notes" },
+                                    "active": active,
+                                }));
                             }
                         }
                     })
@@ -110,12 +120,18 @@ pub fn run() {
                     let _ = w.set_visible_on_all_workspaces(true);
                 }
                 setup_tray(app)?;
+                clipboard::start(app.handle().clone());
                 Ok(())
             });
     }
 
     builder
         .invoke_handler(tauri::generate_handler![
+            clipboard::clipboard_history,
+            clipboard::clipboard_pause,
+            clipboard::clipboard_clear,
+            clipboard::clipboard_remove,
+            clipboard::clipboard_copy,
             vault::set_vault,
             vault::read_tree,
             vault::read_note,

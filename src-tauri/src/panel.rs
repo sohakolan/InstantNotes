@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use tauri::{Emitter, PhysicalPosition, PhysicalSize, Runtime, WebviewWindow};
+use tauri::{PhysicalPosition, PhysicalSize, Runtime, WebviewWindow};
 
 /// Largeur du panneau en pourcentage de la largeur de l'écran.
 pub struct PanelState(pub Mutex<f64>);
@@ -72,8 +72,6 @@ pub fn show_panel<R: Runtime>(win: &WebviewWindow<R>, width_pct: f64) -> tauri::
     position_panel(win, width_pct)?;
     win.show()?;
     win.set_focus()?;
-    // Déclenche l'animation de glissement côté frontend.
-    let _ = win.emit("panel-shown", ());
     Ok(())
 }
 

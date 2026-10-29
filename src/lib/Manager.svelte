@@ -4,6 +4,7 @@
   import * as api from "$lib/ipc";
   import type { TreeNode } from "$lib/ipc";
   import { loadSettings } from "$lib/state.svelte";
+  import Clipboard from "$lib/Clipboard.svelte";
   import Editor from "$lib/Editor.svelte";
   import FileTree from "$lib/FileTree.svelte";
 
@@ -185,6 +186,7 @@
         <p>Sélectionne une note à gauche pour la lire ou l'éditer.</p>
       </div>
     {/if}
+    <Clipboard />
   </main>
 </div>
 
@@ -268,6 +270,7 @@
     line-height: 1.4;
   }
   .pane {
+    min-height: 0;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -294,6 +297,7 @@
     white-space: nowrap;
   }
   .ed {
+    min-height: 0;
     flex: 1;
     overflow-y: auto;
     padding: 12px 20px;

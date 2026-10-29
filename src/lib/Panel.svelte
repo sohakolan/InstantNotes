@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { listen } from "@tauri-apps/api/event";
   import { open } from "@tauri-apps/plugin-dialog";
   import * as api from "$lib/ipc";
@@ -8,18 +8,60 @@
   import FileTree from "$lib/FileTree.svelte";
   import CommandPalette from "$lib/CommandPalette.svelte";
   import Settings from "$lib/Settings.svelte";
+  import Clipboard from "$lib/Clipboard.svelte";
+  import { panelShortcutAction } from "$lib/panelShortcut.js";
   import Logo from "$lib/Logo.svelte";
+
+  let clipboardFocusRequest = $state(0);
+  let shortcutRequest = 0;
+  let focusedArea: "notes" | "clipboard" = "notes";
+  let editor = $state<ReturnType<typeof Editor>>();
+  let noteArea = $state<HTMLElement>();
+
+  function trackFocus(e: FocusEvent) {
+    if (!(e.target instanceof Element)) return;
+    if (e.target.closest(".clipboard")) focusedArea = "clipboard";
+    else if (e.target.closest(".body, .welcome")) focusedArea = "notes";
+  }
+
+  async function handleShortcut(target: "notes" | "clipboard", active: boolean) {
+    const request = ++shortcutRequest;
+    const action = panelShortcutAction(target, focusedArea, active, app.settingsOpen || app.paletteOpen);
+    clipboardFocusRequest = 0;
+    if (action === "close") {
+      await flushSave();
+      if (request !== shortcutRequest) return;
+      await api.hidePanel();
+      void autoSyncNow();
+      return;
+    }
+    app.settingsOpen = false;
+    app.paletteOpen = false;
+    focusedArea = target;
+    if (action === "clipboard") {
+      clipboardFocusRequest = request;
+    } else {
+      await tick();
+      if (request !== shortcutRequest) return;
+      if (editor) editor.focus();
+      else noteArea?.focus();
+    }
+  }
 
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
   let gitTimer: ReturnType<typeof setTimeout> | null = null;
   const GIT_IDLE_MS = 120_000; // commit après 2 min d'inactivité
   const SCHED_TICK_MS = 30_000; // cadence de vérification du planning de push
 
-  let rootEl = $state<HTMLDivElement>();
+  onMount(() => {
+    const listener = listen<{ target: "notes" | "clipboard"; active: boolean }>("panel-shortcut", ({ payload }) => {
+      handleShortcut(payload.target, payload.active).catch(console.error);
+    });
+    return () => { void listener.then(unlisten => unlisten()).catch(console.error); };
+  });
 
   onMount(async () => {
     listen("open-settings", () => (app.settingsOpen = true));
-    listen("panel-shown", () => triggerSlide());
     listen("new-note", () => createInstantNote());
 
     await loadSettings();
@@ -28,6 +70,7 @@
         app.settings.shortcut,
         shiftVariant(app.settings.shortcut),
         app.settings.panelWidthPct,
+        app.settings.clipboardShortcut,
       );
     } catch (e) {
       console.error("Raccourci:", e);
@@ -44,21 +87,11 @@
       }
     }
     app.ready = true;
-    triggerSlide();
 
     // Planificateur de push : un tick régulier décide s'il faut pousser.
     // (Panel est la racine de l'app, jamais démontée → l'intervalle vit toute la session.)
     setInterval(checkSchedule, SCHED_TICK_MS);
   });
-
-  // Rejoue l'animation de glissement (au démarrage et à chaque ouverture du panneau).
-  function triggerSlide() {
-    const el = rootEl;
-    if (!el) return;
-    el.classList.remove("slide");
-    void el.offsetWidth; // force le reflow pour relancer la keyframe
-    el.classList.add("slide");
-  }
 
   async function refreshTree() {
     app.tree = await api.readTree();
@@ -229,18 +262,19 @@
   let noteTitle = $derived(app.currentNote?.split("/").pop()?.replace(/\.md$/, "") ?? "");
 </script>
 
-<svelte:window onkeydown={onWindowKey} />
+<svelte:window onkeydown={onWindowKey} onfocusin={trackFocus} />
 
-<div class="app-root" bind:this={rootEl}>
+<div class="app-root">
   {#if !app.ready}
     <div class="splash"><span class="spinner"></span></div>
   {:else if !app.settings.vaultPath}
-    <div class="welcome">
+    <div class="welcome" bind:this={noteArea} tabindex="-1">
       <Logo size={72} />
       <h1>InstantNotes</h1>
       <p>Choisis un dossier qui contiendra tes notes markdown.</p>
       <button class="primary" onclick={chooseVault}>Choisir un vault…</button>
     </div>
+    <Clipboard focusRequest={clipboardFocusRequest} />
   {:else}
     <div class="panel">
       <header class="bar">
@@ -250,15 +284,16 @@
           <button class="icon" title="Notes (⌘P)" onclick={() => (app.paletteOpen = true)}>⌘P</button>
         {/if}
         <span class="title">{noteTitle || vaultName}</span>
+        <button class="icon" title="Nouvelle note" aria-label="Nouvelle note" onclick={createInstantNote}>＋</button>
         <span class="dot" class:saving={app.saving} class:dirty={app.dirty}></span>
         <button class="icon" title="Organiser les notes" onclick={() => api.openManager()}>⊞</button>
         <button class="icon" title="Réglages" onclick={() => (app.settingsOpen = true)}>⚙</button>
       </header>
 
-      <main class="body">
+      <main class="body" bind:this={noteArea} tabindex="-1">
         {#if app.currentNote}
           <div class="editor-wrap">
-            <Editor value={app.content} notePath={app.currentNote} onChange={onEditorChange} />
+            <Editor bind:this={editor} value={app.content} notePath={app.currentNote} onChange={onEditorChange} />
           </div>
         {:else if app.tree.length}
           <FileTree nodes={app.tree} current={app.currentNote} onOpen={openNote} />
@@ -271,6 +306,8 @@
           </div>
         {/if}
       </main>
+
+      <Clipboard focusRequest={clipboardFocusRequest} />
 
       <footer class="statusbar">
         <span class="vault" title={app.settings.vaultPath}>{vaultName}</span>
@@ -313,10 +350,9 @@
 
 <style>
   .app-root {
+    display: flex;
+    flex-direction: column;
     height: 100vh;
-  }
-  .app-root.slide {
-    animation: slide-in-right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .panel {
@@ -330,7 +366,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    height: 40px;
+    height: 38px;
     padding: 0 8px;
     flex-shrink: 0;
     -webkit-app-region: drag;
@@ -341,6 +377,7 @@
     -webkit-app-region: no-drag;
   }
   .title {
+    min-width: 0;
     flex: 1;
     font-size: 13px;
     font-weight: 600;
@@ -381,6 +418,7 @@
   /* Corps */
   .body {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 6px 8px;
   }
@@ -388,7 +426,7 @@
     height: 100%;
     max-width: 720px;
     margin: 0 auto;
-    padding: 4px 8px;
+    padding: 2px 4px;
   }
   .empty {
     height: 100%;
@@ -407,7 +445,7 @@
     align-items: center;
     justify-content: space-between;
     height: 24px;
-    padding: 0 12px;
+    padding: 0 8px;
     flex-shrink: 0;
     border-top: 1px solid var(--border);
     font-size: 11px;
@@ -462,6 +500,7 @@
     text-align: center;
     padding: 28px;
   }
+  .welcome { flex: 1; min-height: 0; height: auto; }
   .welcome h1 {
     font-size: 20px;
     margin: 4px 0 0;

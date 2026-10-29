@@ -84,9 +84,10 @@
     saveSettings();
   }
 
-  let recording = $state(false);
+  let recording = $state<"notes" | "clipboard" | null>(null);
   let error = $state("");
   let shortcut = $state(app.settings.shortcut);
+  let clipboardShortcut = $state(app.settings.clipboardShortcut);
   let widthPct = $state(app.settings.panelWidthPct);
 
   // Affiche l'accélérateur avec les symboles macOS (⌘⌥⌃⇧).
@@ -113,7 +114,7 @@
     if (e.altKey) mods.push("Alt");
     if (e.shiftKey) mods.push("Shift");
 
-    const key = e.key;
+    const key = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : e.key;
     // Ignore les touches de modification seules.
     if (["Meta", "Control", "Alt", "Shift"].includes(key)) return null;
 
@@ -134,16 +135,18 @@
     e.stopPropagation();
     const acc = toAccelerator(e);
     if (acc) {
-      shortcut = acc;
-      recording = false;
+      if (recording === "clipboard") clipboardShortcut = acc;
+      else shortcut = acc;
+      recording = null;
     }
   }
 
   async function apply() {
     error = "";
     try {
-      await api.setShortcut(shortcut, shiftVariant(shortcut), widthPct);
+      await api.setShortcut(shortcut, shiftVariant(shortcut), widthPct, clipboardShortcut);
       app.settings.shortcut = shortcut;
+      app.settings.clipboardShortcut = clipboardShortcut;
       app.settings.panelWidthPct = widthPct;
       await saveSettings();
     } catch (e) {
@@ -172,18 +175,28 @@
     </header>
 
     <section>
-      <label for="sc">Raccourci global</label>
+      <label for="sc">Raccourci notes</label>
       <div class="row">
         <button
           id="sc"
           class="recorder"
-          class:recording
-          onclick={() => (recording = !recording)}
+          class:recording={recording === "notes"}
+          onclick={() => (recording = recording === "notes" ? null : "notes")}
         >
-          {recording ? "Appuie sur la combinaison…" : pretty(shortcut)}
+          {recording === "notes" ? "Appuie sur la combinaison…" : pretty(shortcut)}
         </button>
       </div>
-      <p class="hint">Au moins un modificateur (⌘, ⌃, ⌥, ⇧) + une touche.</p>
+      <p class="hint">Ouvre ou cible les notes. Répéter ferme le panneau.</p>
+    </section>
+
+    <section>
+      <label for="clipboard-sc">Raccourci presse-papiers</label>
+      <div class="row">
+        <button id="clipboard-sc" class="recorder" class:recording={recording === "clipboard"} onclick={() => recording = recording === "clipboard" ? null : "clipboard"}>
+          {recording === "clipboard" ? "Appuie sur la combinaison…" : pretty(clipboardShortcut)}
+        </button>
+      </div>
+      <p class="hint">Ouvre ou cible l’historique. Répéter ferme le panneau. Flèches pour naviguer, Espace pour recopier.</p>
     </section>
 
     <section>
