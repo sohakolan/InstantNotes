@@ -54,16 +54,16 @@
   const SCHED_TICK_MS = 30_000; // cadence de vérification du planning de push
 
   onMount(() => {
-    const listener = listen<{ target: "notes" | "clipboard"; active: boolean }>("panel-shortcut", ({ payload }) => {
+    const subscriptions = [listen<{ target: "notes" | "clipboard"; active: boolean }>("panel-shortcut", ({ payload }) => {
       handleShortcut(payload.target, payload.active).catch(console.error);
-    });
-    return () => { void listener.then(unlisten => unlisten()).catch(console.error); };
+    }),
+      listen("open-settings", () => (app.settingsOpen = true)),
+      listen("new-note", () => createInstantNote()),
+    ];
+    return () => { for (const subscription of subscriptions) void subscription.then(unlisten => unlisten()).catch(console.error); };
   });
 
   onMount(async () => {
-    listen("open-settings", () => (app.settingsOpen = true));
-    listen("new-note", () => createInstantNote());
-
     await loadSettings();
     try {
       await api.setShortcut(
@@ -87,10 +87,13 @@
       }
     }
     app.ready = true;
+  });
 
-    // Planificateur de push : un tick régulier décide s'il faut pousser.
-    // (Panel est la racine de l'app, jamais démontée → l'intervalle vit toute la session.)
-    setInterval(checkSchedule, SCHED_TICK_MS);
+  $effect(() => {
+    if (!app.ready || !app.settings.gitEnabled || !app.settings.gitRemote ||
+        !["hourly", "daily"].includes(app.settings.pushFrequency)) return;
+    const timer = setInterval(checkSchedule, SCHED_TICK_MS);
+    return () => clearInterval(timer);
   });
 
   async function refreshTree() {

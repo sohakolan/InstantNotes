@@ -98,8 +98,8 @@ mod tests {
     #[test]
     fn clipboard_default_is_distinct_and_optional_shift_is_supported() {
         let cfg = ShortcutCfg::parse(
-            "CmdOrCtrl+Alt+Ctrl+K",
-            "CmdOrCtrl+Alt+Ctrl+Shift+K",
+            "CmdOrCtrl+Alt+Ctrl+J",
+            "CmdOrCtrl+Alt+Ctrl+Shift+J",
             "CmdOrCtrl+Alt+Ctrl+C",
         )
         .unwrap();

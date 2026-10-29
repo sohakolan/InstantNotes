@@ -71,10 +71,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
-  /* La fenêtre Tauri est transparente : on pose un voile translucide net. */
-  background: rgba(var(--panel-tint), 0.82);
-  backdrop-filter: saturate(180%) blur(30px);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  /* Un fond opaque évite le flou continu de tout le bureau derrière le panneau. */
+  background: var(--panel-solid);
 }
 
 body > div {

@@ -41,8 +41,9 @@ export interface ClipboardItem {
   appIcon: string | null;
   copiedAt: number;
 }
-export interface ClipboardHistory { items: ClipboardItem[]; paused: boolean }
-export const clipboardHistory = () => invoke<ClipboardHistory>("clipboard_history");
+export interface ClipboardHistory { items: ClipboardItem[]; paused: boolean; total: number; matched: number; offset: number }
+export const clipboardHistory = (offset = 0, limit = 20, query = "") =>
+  invoke<ClipboardHistory>("clipboard_history", { offset, limit, query });
 export const clipboardCopy = (id: number) => invoke<void>("clipboard_copy", { id });
 export const clipboardPause = (paused: boolean) => invoke<void>("clipboard_pause", { paused });
 export const clipboardClear = () => invoke<void>("clipboard_clear");

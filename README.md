@@ -32,15 +32,15 @@ Dans ce projet, **Meta** désigne la combinaison **Ctrl + Cmd + Option**. Les ra
 
 | Raccourci | Action |
 | --- | --- |
-| Meta + K | Ouvrir le panneau et cibler les notes |
+| Meta + J | Ouvrir le panneau et cibler les notes |
 | Meta + C | Ouvrir le panneau et cibler le presse-papiers |
-| Meta + Maj + K | Créer une note et l’ouvrir |
+| Meta + Maj + J | Créer une note et l’ouvrir |
 | Cmd + P | Rechercher ou créer une note |
 | Flèches | Parcourir les copies lorsque le presse-papiers a le focus |
 | Espace | Recopier l’élément sélectionné |
 | Échap | Fermer le panneau |
 
-Passer de Meta + K à Meta + C déplace le focus. Répéter le raccourci de la zone active ferme le panneau. Depuis une autre application, le raccourci ramène InstantNotes au premier plan.
+Passer de Meta + J à Meta + C déplace le focus. Répéter le raccourci de la zone active ferme le panneau. Depuis une autre application, le raccourci ramène InstantNotes au premier plan.
 
 ### Notes
 
@@ -56,7 +56,9 @@ La recherche, la pause et l’effacement sont accessibles dans l’en-tête. Une
 
 L’historique n’a pas de limite de nombre et reste en mémoire pendant la session. Il disparaît à la fermeture de l’application et n’est ni écrit sur disque ni envoyé dans Git. Sa consommation mémoire augmente avec les copies.
 
-Les contenus marqués confidentiels ou temporaires sont ignorés. Les données sensibles sans ce marquage peuvent être capturées. Les textes sont limités à 256 Kio et les images à 8 Mio et 8192 pixels par côté. Les fichiers Finder et le texte enrichi ne sont pas conservés comme tels. La capture s’effectue toutes les 600 ms ; les copies très rapprochées peuvent être manquées. L’application source est estimée à partir de l’application au premier plan.
+Les contenus marqués confidentiels ou temporaires sont ignorés. Les données sensibles sans ce marquage peuvent être capturées. Les textes sont limités à 256 Kio et les images à 8 Mio et 8192 pixels par côté. Les fichiers Finder et le texte enrichi ne sont pas conservés comme tels. La capture s’effectue toutes les 600 ms ; les copies très rapprochées peuvent être manquées. L’application source est identifiée par le marqueur du presse-papiers lorsqu’il est fourni, sinon estimée à partir de l’application au premier plan. Son icône native est récupérée depuis macOS et partagée en cache.
+
+L’interface ne charge que les cartes proches de la zone visible, avec des aperçus réduits. Les originaux restent disponibles pour la recopie. La capture travaille en arrière-plan, se suspend pendant la pause et ne rafraîchit pas les fenêtres masquées.
 
 ## Développement
 

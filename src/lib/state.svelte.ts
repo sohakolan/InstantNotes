@@ -42,7 +42,7 @@ export interface Settings {
 
 const DEFAULTS: Settings = {
   vaultPath: null,
-  shortcut: "CmdOrCtrl+Alt+Ctrl+K",
+  shortcut: "CmdOrCtrl+Alt+Ctrl+J",
   clipboardShortcut: "CmdOrCtrl+Alt+Ctrl+C",
   panelWidthPct: 20,
   gitEnabled: true,
@@ -136,7 +136,7 @@ export function pushRecent(path: string) {
 }
 
 // Anciens raccourcis par défaut : migrés automatiquement vers le nouveau.
-const LEGACY_SHORTCUTS = ["CmdOrCtrl+Alt+Ctrl+F", "CmdOrCtrl+Alt+Ctrl+J", "CmdOrCtrl+Alt+Ctrl+T", "CmdOrCtrl+Alt+Ctrl+M"];
+const LEGACY_SHORTCUTS = ["CmdOrCtrl+Alt+Ctrl+K", "CmdOrCtrl+Alt+Ctrl+F", "CmdOrCtrl+Alt+Ctrl+T", "CmdOrCtrl+Alt+Ctrl+M"];
 
 /** État réactif global de l'app. */
 export const app = $state({
