@@ -1,5 +1,6 @@
 import * as ui from 'zinc:ui';
-import { Ed, EditorState, edited, sync, norm, touched, lineStart, lineEnd, editCommand, move, duplicateLines, one, selectNext, M_LEFT, M_RIGHT, M_WORD_LEFT, M_WORD_RIGHT, M_HOME, M_END, M_UP, M_DOWN, M_TOP, M_BOTTOM, erase } from 'zinc:editor';
+import { setClipboardText } from 'zinc:gfx';
+import { Ed, EditorState, edited, sync, norm, touched, lineStart, lineEnd, editCommand, move, duplicateLines, one, selectNext, M_LEFT, M_RIGHT, M_WORD_LEFT, M_WORD_RIGHT, M_HOME, M_END, M_UP, M_DOWN, M_TOP, M_BOTTOM, erase, copyText, typeText, deleteLines, noteKey } from 'zinc:editor';
 
 // Edits use UTF-16 offsets, as Zinc does, and retain every selection for undo.
 export function indentation(e: Ed, width: i32, spaces: boolean, key: string, shift: boolean): Ed {
@@ -89,8 +90,19 @@ function apply(b: EditorState, before: Ed, after: Ed, vertical: boolean = false)
   ui.select(b.node(), after.anchor(after.main), after.head(after.main)); ui.repaint();
 }
 export function editingKey(b: EditorState, e: ui.KeyEvent, width: i32, spaces: boolean): boolean {
-  sync(b);
+  noteKey(e); sync(b);
   const before = new Ed(b.text(), b.sels.slice(), b.main), k = e.key;
+  if (e.primary && !e.alt && k === 'x') {
+    const selected = before.sels.some((v: i32, i: i32): boolean => i % 2 === 0 && v !== before.sels[i + 1]);
+    if (selected) {
+      setClipboardText(copyText(before)); apply(b, before, typeText(before, '', false));
+    } else if (before.text !== '') {
+      const lines: string[] = [];
+      for (const start of touched(before)) lines.push(before.text.slice(start, lineEnd(before.text, start)));
+      setClipboardText(lines.join('\n') + '\n'); apply(b, before, deleteLines(before));
+    }
+    return true;
+  }
   // Route commands explicitly: Zinc's menu mode otherwise swallows commands absent from the menu.
   if (e.primary && e.alt && (k === 'ArrowDown' || k === 'ArrowUp')) return editCommand(b, k === 'ArrowDown' ? 'cursor-below' : 'cursor-above');
   if (!e.primary && e.alt && (k === 'ArrowDown' || k === 'ArrowUp')) {

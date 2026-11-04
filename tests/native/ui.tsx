@@ -9,7 +9,7 @@ import { renaming, canMove } from '../../native/Explorer';
 import { easeCursor } from '../../native/Cursor';
 import { request } from 'zinc:notes';
 import { paletteOpen, paletteQuery } from '../../native/Palette';
-import { capture } from 'zinc:gfx';
+import { clipboardText, capture } from 'zinc:gfx';
 function assert(ok: boolean, message: string): void { if (!ok) throw new Error(message); }
 function pause(): Promise<void> { return new Promise<void>((resolve) => { setTimeout(resolve, 15); }); }
 async function check(): Promise<void> {
@@ -63,6 +63,16 @@ async function check(): Promise<void> {
   ui.sendKey('l', ui.META); assert(ui.selectedText(b.node()) === 'two\ntwo\n', 'Cmd L extends by a line');
   edited(b, '    text'); ui.setValue(b.node(), b.text()); ui.select(b.node(), 4, 4);
   ui.sendKey('Backspace', 0); assert(b.text() === 'text', 'Backspace uses configured indentation');
+  edited(b, 'one\ntwo\nthree'); ui.setValue(b.node(), b.text()); ui.select(b.node(), 5, 5);
+  ui.sendKey('x', ui.META);
+  assert(b.text() === 'one\nthree' && clipboardText() === 'two\n', 'Cmd X cuts whole current line without selection');
+  ui.sendKey('z', ui.META); assert(b.text() === 'one\ntwo\nthree', 'line cut is undoable');
+  ui.select(b.node(), b.text().length, b.text().length); ui.sendKey('x', ui.META);
+  assert(b.text() === 'one\ntwo' && clipboardText() === 'three\n', 'cut last line without trailing newline');
+  ui.select(b.node(), 0, 2); ui.sendKey('x', ui.META);
+  assert(b.text() === 'e\ntwo' && clipboardText() === 'on', 'selected text cut stays scoped to selection');
+  edited(b, 'one\n\nthree'); ui.setValue(b.node(), b.text()); ui.select(b.node(), 4, 4); ui.sendKey('x', ui.META);
+  assert(b.text() === 'one\nthree' && clipboardText() === '\n', 'cut empty line');
   edited(b, '# Bienvenue\n'); ui.setValue(b.node(), b.text()); ui.select(b.node(), 0, 0);
   ui.insertText('Typed ');
   await s.flush(); assert(b.text().startsWith('Typed '), 'native keyboard input');

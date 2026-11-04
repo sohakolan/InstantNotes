@@ -53,6 +53,7 @@ L’application démarre en panneau flottant sans barre de titre, au-dessus des 
 | Cmd + N | Créer une note nommée |
 | Cmd + P | Ouvrir la palette de recherche / création |
 | Cmd + S | Enregistrer |
+| Cmd + X | Couper la sélection, ou la ligne entière sans sélection |
 | Cmd + Option + ↑ / ↓ | Ajouter un curseur au-dessus / en dessous |
 | Option + ↑ / ↓ | Déplacer les lignes |
 | Option + Maj + ↑ / ↓ | Dupliquer les lignes au-dessus / en dessous |
