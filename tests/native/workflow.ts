@@ -1,0 +1,43 @@
+import { request, poll } from 'zinc:notes';
+import * as sys from 'zinc:sys';
+import * as s from '../../native/state';
+import { edited } from 'zinc:editor';
+function assert(ok: boolean, message: string): void { if (!ok) throw new Error(message); }
+const timer = setInterval(poll, 5);
+async function run(): Promise<void> {
+  await s.initialize();
+  assert(s.error() === '', 'initialization: ' + s.error());
+  const trayIcon = JSON.parse(await request('tray_icon')) as string;
+  assert(trayIcon.endsWith('/tray.png'), 'standalone tray icon extracted');
+  s.begin('note'); s.setDraft('Created'); await s.confirmPrompt();
+  assert(s.buffer() !== null && s.buffer()?.path === 'Created.md', 'create/open note');
+  const b = s.buffer();
+  if (b === null) throw new Error('missing editor');
+  edited(b, '# Titre\n\n**Gras** et [[Bienvenue|Accueil]]');
+  await s.flush();
+  assert(!s.dirty(), 'saved state');
+  const saved = JSON.parse(await request('read_note', JSON.stringify({path: 'Created.md'}))) as string;
+  assert(saved.includes('**Gras**'), 'Markdown saved without changes');
+  s.begin('rename'); s.setDraft('Projets/Renamed'); await s.confirmPrompt();
+  assert(s.error() === '', 'rename: ' + s.error());
+  assert(s.buffer()?.path === 'Projets/Renamed.md', 'open path follows rename');
+  assert(s.resolveLink('Bienvenue') === 'Bienvenue.md', 'resolve wiki link');
+  await s.setReadMode(true);
+  assert(s.blocks().length === 2 && s.blocks()[1].cell.links[0].target === 'Bienvenue', 'native Markdown rendering');
+  s.insertLink('Bienvenue.md'); await s.flush();
+  const linked = s.buffer();
+  assert(linked !== null && linked.text().includes('[[Bienvenue]]'), 'insert link');
+  s.search('renamed'); assert(s.rows().length === 1, 'file search');
+  s.begin('note'); s.setDraft('Projets/Renamed'); await s.confirmPrompt();
+  assert(s.error() !== '', 'duplicate note is refused');
+  s.setError('');
+  await s.refreshClips(); assert(s.clips().items.length === 0, 'headless clipboard stays empty');
+  await request('git_init');
+  assert(JSON.parse(await request('git_commit')) === true, 'local Git commit');
+  assert(JSON.parse(await request('git_commit')) === false, 'unchanged Git commit');
+  s.settings().indentWidth = 4; s.settings().indentSpaces = false; await s.saveSettings();
+  const prefs = JSON.parse(await request('settings_load')) as { indentWidth: number; indentSpaces: boolean };
+  assert(prefs.indentWidth === 4 && !prefs.indentSpaces, 'indentation preferences persist');
+  console.log('NATIVE_WORKFLOW_OK');
+}
+run().then(() => { clearInterval(timer); sys.exit(0); }).catch((e: Error) => { console.error(e.message); clearInterval(timer); sys.exit(1); });

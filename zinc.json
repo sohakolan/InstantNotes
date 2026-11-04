@@ -1,0 +1,52 @@
+{
+  "name": "InstantNotes",
+  "app": {
+    "id": "com.sohane.instantnotes",
+    "name": "InstantNotes",
+    "version": "0.4.0",
+    "icon": "static/logo.png",
+    "window": {
+      "title": "InstantNotes",
+      "width": 1060,
+      "height": 760
+    }
+  },
+  "entry": "native/main.tsx",
+  "assets": "static",
+  "permissions": [
+    "menu",
+    "tray",
+    "dialog",
+    "window",
+    "shortcut",
+    "opener",
+    "dock",
+    "clipboard"
+  ],
+  "icons": [
+    "plus",
+    "folder",
+    "file-text",
+    "search",
+    "settings",
+    "panel-left",
+    "pencil",
+    "trash-2",
+    "link",
+    "check",
+    "copy",
+    "x",
+    "sun",
+    "moon",
+    "arrow-left",
+    "arrow-right",
+    "external-link"
+  ],
+  "targets": {
+    "macos": {
+      "width": 1060,
+      "height": 760
+    }
+  },
+  "pluginCompiler": "system"
+}

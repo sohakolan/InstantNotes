@@ -1,84 +1,97 @@
-<p align="center">
-  <img src="static/logo.png" width="96" height="96" alt="InstantNotes" />
-</p>
+<p align="center"><img src="static/logo.png" width="96" height="96" alt="InstantNotes" /></p>
 
-# InstantNotes
+# InstantNotes — Zinc natif
 
-Des notes Markdown et un historique du presse-papiers, accessibles au clavier dans un panneau discret sur macOS.
+Des notes Markdown et un historique du presse-papiers sur macOS. L’interface est dessinée par **Zinc**, sans Tauri, Svelte, WebView ni navigateur embarqué.
 
-## Installation
+## Compiler et lancer
 
-Pour les Mac Apple Silicon, avec Homebrew :
+Prérequis : macOS Apple Silicon, les outils Xcode, CMake, Python 3, Rust/Cargo et le checkout Zinc voisin (`../zinc`). Node.js et npm ne sont plus nécessaires.
 
 ```sh
-brew install --cask sohakolan/instantnotes/instant-notes
+make dev
+make check
+make build
 ```
 
-Pour mettre à jour :
+Le premier lancement compile le moteur Zinc depuis ses sources dans `.zinc-engine` et les plugins dans `.zinc-cache`. Le code de Zinc n’est pas modifié. Pour utiliser un autre checkout :
 
 ```sh
-brew update
-brew upgrade --cask instant-notes
+ZINC_ROOT=/chemin/vers/zinc make dev
 ```
 
-Le fichier DMG est aussi disponible dans les [releases](https://github.com/sohakolan/InstantNotes/releases).
-L’application utilise une signature locale et n’est pas notarisée par Apple. Le cask gère la mise en quarantaine lors de l’installation.
+Après une mise à jour du checkout Zinc, `make engine` recompile le moteur. `make dev` lance le programme ; relance-le après une modification. `make run` compile puis ouvre le bundle.
 
-## Utilisation
+Livrables de `make build` :
 
-Au premier lancement, choisis le dossier dans lequel enregistrer tes notes. InstantNotes reste accessible depuis la barre de menus.
+- `dist/InstantNotes-macos/InstantNotes.app`
+- `dist/InstantNotes-0.4.0.dmg`
 
-Dans ce projet, **Meta** désigne la combinaison **Ctrl + Cmd + Option**. Les raccourcis sont personnalisables dans les réglages.
+Le bundle est autonome et signé localement, sans notarisation Apple. Il ne nécessite pas Zinc installé sur la machine de destination. Les anciennes releases et le cask Homebrew restent sur leur version publiée tant qu’une release Zinc n’a pas été publiée.
+
+## Notes
+
+Choisis ton dossier de notes au premier lancement. L’explorateur recherche les fichiers, crée des notes et des dossiers, et renomme ou déplace les éléments : renseigne `dossier/nom.md` pour un déplacement. Glisse une note sur un dossier pour la déplacer, ou sur « Dossier de notes » pour revenir à la racine. Double-clique sur son nom pour le modifier directement (Entrée valide, Échap annule). Le clic droit affiche les actions. Clique sur l’icône ou la flèche d’une ligne, ou appuie sur Entrée, pour l’ouvrir. Les actions ciblent l’élément sélectionné. La suppression demande confirmation et est définitive.
+
+L’éditeur natif conserve les numéros de ligne, la coloration Markdown, l’annulation et la sauvegarde automatique. Tab indente les lignes sélectionnées ; Maj+Tab désindente. Les réglages permettent de choisir des espaces (1 à 8 par niveau) ou de vraies tabulations. Entrée reprend l’indentation courante. Le mode **Lecture** affiche les titres, listes, tâches, citations, tableaux et blocs de code grâce à un parseur CommonMark. Les liens `[[Note]]`, `[[dossier/Note|Libellé]]` et Markdown apparaissent avec une action de navigation sous leur paragraphe. **Lien** insère un lien vers une note existante ; suivre un lien inexistant propose de créer la note.
+
+Les liens ne sont pas réécrits lors des renommages. Le HTML brut n’est pas interprété. Les images Markdown et les ancres de titres ne disposent pas encore d’un rendu ou d’une navigation dédiés.
+
+### Ouvrir ou créer avec ⌘P
+
+La palette s’ouvre dans le panneau courant sans déplacer ni agrandir la fenêtre. Saisis un nom ou un chemin, choisis une proposition avec ↑/↓, complète avec Tab et valide avec Entrée. Une proposition « Créer » apparaît pour un nouveau nom. Par exemple, `Dev/PHP/Premier cours` crée `Dev/PHP/Premier cours.md` et les dossiers manquants : le dossier `Dev` et ses fichiers existants sont conservés. Une note existante est ouverte sans écraser son contenu. Échap ferme la palette et rend le focus à l’éditeur.
+
+## Panneau et clavier
+
+L’application démarre en panneau flottant sans barre de titre, au-dessus des autres fenêtres et disponible sur tous les bureaux. Le bouton d’organisation affiche la liste des notes dans le même panneau, sans le déplacer ni ouvrir de fenêtre centrée. Le panneau se cale sur la zone utile de l’écran, au-dessus des autres fenêtres. Le logo d’origine reste dans la barre de menus : un clic ouvre les actions, dont **Quitter InstantNotes** (après sauvegarde).
 
 | Raccourci | Action |
 | --- | --- |
-| Meta + J | Ouvrir le panneau et cibler les notes |
-| Meta + C | Ouvrir le panneau et cibler le presse-papiers |
-| Meta + Maj + J | Créer une note et l’ouvrir |
-| Cmd + P | Rechercher ou créer une note |
-| Flèches | Parcourir les copies lorsque le presse-papiers a le focus |
-| Espace | Recopier l’élément sélectionné |
-| Échap | Fermer le panneau |
+| Ctrl + Cmd + Option + J | Ouvrir les notes ; répéter pour masquer le panneau actif |
+| Ctrl + Cmd + Option + C | Ouvrir le presse-papiers |
+| Ctrl + Cmd + Option + Maj + J | Créer immédiatement une note |
+| Cmd + N | Créer une note nommée |
+| Cmd + P | Ouvrir la palette de recherche / création |
+| Cmd + S | Enregistrer |
+| Cmd + Option + ↑ / ↓ | Ajouter un curseur au-dessus / en dessous |
+| Option + ↑ / ↓ | Déplacer les lignes |
+| Option + Maj + ↑ / ↓ | Dupliquer les lignes au-dessus / en dessous |
+| Cmd + L / Cmd + Maj + L | Sélectionner les lignes / toutes les occurrences |
+| Option + ← / → | Déplacer par mot (Maj étend la sélection) |
+| Cmd + ← / → / ↑ / ↓ | Début ou fin de ligne / document (Maj étend la sélection) |
+| Cmd + Entrée / Cmd + Maj + Entrée | Insérer une ligne en dessous / au-dessus |
+| Cmd + D / Cmd + Maj + D | Sélection suivante / dupliquer la ligne |
+| Tab / Maj + Tab | Indenter / désindenter |
+| F2 | Renommer ou déplacer la sélection |
+| Échap | Fermer le formulaire, les réglages ou le panneau |
+| Flèches puis Espace | Sélectionner puis recopier un élément du presse-papiers |
 
-Passer de Meta + J à Meta + C déplace le focus. Répéter le raccourci de la zone active ferme le panneau. Depuis une autre application, le raccourci ramène InstantNotes au premier plan.
+Les raccourcis globaux, le thème clair/sombre, la taille du texte et la largeur du panneau se règlent dans l’application. Quitte l’ancienne instance d’InstantNotes avant d’utiliser les mêmes raccourcis globaux.
 
-### Notes
+## Presse-papiers
 
-Les notes sont de simples fichiers `.md`, compatibles avec Obsidian et les autres éditeurs Markdown. Les modifications sont enregistrées automatiquement. L’organisateur permet de créer des dossiers, déplacer et supprimer des notes.
+Le presse-papiers sous les notes conserve textes et images PNG/TIFF avec leur application source. Recherche, pause, recopie et suppression sont disponibles. L’interface charge 20 éléments par page ; les originaux restent en mémoire, sans limite de nombre, jusqu’à la fermeture de l’application. Rien de cet historique n’est écrit dans le vault ou dans Git.
 
-Un historique Git local et l’envoi vers un dépôt distant sont disponibles dans les réglages, ainsi que le thème, la police et la largeur du panneau.
+La capture conserve les protections existantes : les contenus marqués confidentiels ou temporaires sont ignorés ; les textes sont limités à 256 Kio, les images à 8 Mio et 8192 pixels par côté. Une copie sensible sans marqueur peut être capturée. Le contrôle s’effectue toutes les 600 ms ; des copies rapprochées peuvent être manquées.
 
-### Presse-papiers
+## Données et Git
 
-L’historique conserve les textes, les liens et les images PNG/TIFF, avec un aperçu et l’application détectée. Clique sur un élément, ou utilise les flèches puis Espace, pour le recopier. Colle ensuite avec Cmd + V dans l’application souhaitée.
+Les fichiers `.md` restent au même endroit et compatibles avec Obsidian. Les préférences sont reprises dans `~/Library/Application Support/com.sohane.instantnotes/settings.json` ; les clés inconnues sont conservées. Les anciennes options de police restent dans ce fichier. Le curseur natif est fixe et fluide par défaut ; les réglages Éditeur permettent d’activer le clignotement ou de désactiver le mouvement. Cette nouvelle préférence remplace le comportement du curseur Tauri à la première migration.
 
-La recherche, la pause et l’effacement sont accessibles dans l’en-tête. Une corbeille apparaît au survol ou au focus pour supprimer un seul élément.
+Git local, dépôt distant et envoi manuel, après édition, horaire ou quotidien sont disponibles. Les opérations Git et les accès disque sont sérialisés sur un worker natif : une opération longue ne bloque pas le rendu. L’envoi utilise le `git` du système et ses identifiants configurés.
 
-L’historique n’a pas de limite de nombre et reste en mémoire pendant la session. Il disparaît à la fermeture de l’application et n’est ni écrit sur disque ni envoyé dans Git. Sa consommation mémoire augmente avec les copies.
+## Structure et vérifications
 
-Les contenus marqués confidentiels ou temporaires sont ignorés. Les données sensibles sans ce marquage peuvent être capturées. Les textes sont limités à 256 Kio et les images à 8 Mio et 8192 pixels par côté. Les fichiers Finder et le texte enrichi ne sont pas conservés comme tels. La capture s’effectue toutes les 600 ms ; les copies très rapprochées peuvent être manquées. L’application source est identifiée par le marqueur du presse-papiers lorsqu’il est fourni, sinon estimée à partir de l’application au premier plan. Son icône native est récupérée depuis macOS et partagée en cache.
+- `native/` : interface et état en TypeScript/TSX Zinc.
+- `plugins/notes/` : plugin natif Zinc ; le Rust conservé gère fichiers, Git, Markdown et presse-papiers. La petite couche Objective-C++ règle le panneau macOS.
+- `tests/native/` : parcours des services et de l’interface Zinc.
+- `tests/run_native.py` : tests sur des dossiers temporaires, sans toucher au vault personnel.
 
-L’interface ne charge que les cartes proches de la zone visible, avec des aperçus réduits. Les originaux restent disponibles pour la recopie. La capture travaille en arrière-plan, se suspend pendant la pause et ne rafraîchit pas les fenêtres masquées.
+`make check` vérifie les types, les tests Rust, la création/édition/renommage/sauvegarde, Git local, les liens et le changement de vues. Les tests natifs du presse-papiers nécessitent une session macOS normale. `INSTANTNOTES_DATA_DIR` isole les préférences pour les tests ; `ZINC_HEADLESS=1` désactive la capture du presse-papiers.
 
-## Développement
+Les raccourcis de texte suivent la [configuration macOS de Zed](https://github.com/zed-industries/zed/blob/main/assets/keymaps/default-macos.json). Les déplacements verticaux suivent les lignes visuelles, y compris avec le retour automatique à la ligne. Les modes Vim/Helix et les actions propres au code de Zed ne sont pas implémentés.
 
-Prérequis : macOS, les outils de ligne de commande Xcode, Node.js, npm et Rust.
-
-```sh
-npm ci
-make dev
-```
-
-| Commande | Action |
-| --- | --- |
-| `make dev` | Compiler et lancer avec rechargement automatique |
-| `make check` | Vérifier Svelte et TypeScript, lancer les tests JavaScript et Rust |
-| `make build` | Produire l’application macOS et le DMG |
-| `make run` | Compiler puis ouvrir l’application compilée |
-
-Les livrables se trouvent dans `src-tauri/target/release/bundle`. Quitte l’instance déjà ouverte avant `make run`.
-
-L’interface utilise Svelte et CodeMirror ; l’intégration macOS, les fichiers et Git reposent sur Tauri et Rust.
+Les autres systèmes et l’envoi vers un dépôt Git distant réel ne sont pas validés par ces tests.
 
 ## Licence
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+project_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export ZINC_ROOT=${ZINC_ROOT:-"$project_root/../zinc"}
+export ZINC_HOME=${ZINC_HOME:-"$project_root/.zinc-cache"}
+export ZINC_NO_UPDATE_CHECK=1
+engine=${ZINC_BIN:-"$project_root/.zinc-engine/zinc"}
+if [ ! -x "$engine" ]; then
+  BUILD_DIR="$project_root/.zinc-engine" "$ZINC_ROOT/tools/build" zinc
+fi
+cd "$project_root"
+exec "$engine" "$@"

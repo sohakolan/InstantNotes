@@ -1,20 +1,23 @@
 .DEFAULT_GOAL := dev
+ZINC_ROOT ?= $(abspath ../zinc)
+export ZINC_ROOT
 
-.PHONY: dev build run check
+.PHONY: dev engine build run check
 
-# Lance Tauri et Vite avec rechargement automatique.
+# Compile le moteur du checkout local si nécessaire, puis lance l’interface native.
 dev:
-	npm run tauri -- dev
+	./tools/zinc run .
 
-# Produit l’application macOS et le DMG.
+engine:
+	BUILD_DIR="$(CURDIR)/.zinc-engine" "$(ZINC_ROOT)/tools/build" zinc
+
 build:
-	npm run tauri -- build
+	./tools/zinc export . --target macos --dmg
 
-# Compile puis ouvre l’application compilée.
 run: build
-	open src-tauri/target/release/bundle/macos/InstantNotes.app
+	open dist/InstantNotes-macos/InstantNotes.app
 
 check:
-	npm run check
-	node --test tests/*.test.mjs
-	cargo test --manifest-path src-tauri/Cargo.toml --lib
+	./tools/zinc check native/main.tsx
+	cargo test --manifest-path plugins/notes/rust/Cargo.toml --lib --offline
+	python3 tests/run_native.py

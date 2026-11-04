@@ -1,0 +1,23 @@
+{
+  "name": "notes",
+  "kind": "module",
+  "module": "zinc:notes",
+  "entry": "index.ts",
+  "description": "InstantNotes vault, Markdown, Git and clipboard services without Tauri",
+  "targets": {
+    "macos": {
+      "cargo": "rust",
+      "frameworks": [
+        "AppKit",
+        "Foundation"
+      ],
+      "sources": [
+        "native/panel.mm"
+      ],
+      "libs": [
+        "z",
+        "iconv"
+      ]
+    }
+  }
+}
